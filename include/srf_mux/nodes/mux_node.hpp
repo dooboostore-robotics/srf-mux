@@ -23,6 +23,7 @@ template <class Msg>
 class MuxNode : public srf_engine::Node {
  public:
   using Defaults = std::map<std::string, std::tuple<std::string, double, std::int64_t>>;  // 이름 → (topic, timeout, priority)
+  ~MuxNode() override { shutdown(); }  // 타이머·구독 콜백이 멤버를 만지기 전에 멈춘다
 
   [[nodiscard]] std::string out_topic() const { return out_.value(); }
 
