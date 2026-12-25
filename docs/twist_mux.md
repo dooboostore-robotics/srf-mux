@@ -1,3 +1,5 @@
+English · [한국어](twist_mux_KO.md)
+
 # twist_mux — pick one of several velocity commands
 
 > **Summary**: Of the velocity commands coming from multiple sources (navigation, teleop, scripts, …), sends only the **highest-priority live** one to `cmd_vel_out`. A `lock` topic (`std_msgs/Bool`) can block everything at or below a given priority. Same concept as ROS `twist_mux`.
@@ -54,6 +56,7 @@ flowchart TD
 | Name | Type | Default | Validation | Description |
 |---|---|---|---|---|
 | `cmd_vel_out` | string | `"cmd_vel_out"` | | Output topic. Empty means no output |
+| `enable_cmd_vel_out` | bool | `true` | | `false`: publish nothing. When the last command was not zero, one zero command goes out first |
 | `topics` | string[] | `["navigation", "teleop"]` | read-only | List of input names |
 | `locks` | string[] | `[]` | read-only | List of lock names |
 | `<input>.topic` | string | see above | read-only | Input topic |
@@ -88,7 +91,7 @@ The currently winning input name is available via `mux.active()`, and the highes
 ## Differences from ROS 2
 
 - Like ROS `twist_mux`, it publishes nothing once all inputs go stale. In SRF, the next stage, [velocity_smoother](https://github.com/dooboostore-robotics/srf-nav/blob/main/docs/velocity_smoother.md), ramps velocity to zero after `input_timeout`.
-- There is no `diagnostics` topic and no `TwistStamped` input.
+- There are no diagnostics about the inputs (which one wins, which went stale): only what every srf node reports on `diagnostics`. There is no `TwistStamped` input.
 - Configuration is given as node parameters (`<name>.topic`, etc.), not YAML.
 
 ## Caveats and limitations
@@ -98,6 +101,7 @@ The currently winning input name is available via `mux.active()`, and the highes
 
 ## Related docs
 
+- [Architecture](architecture.md) — parts and one takeover from start to end
 - [velocity_smoother](https://github.com/dooboostore-robotics/srf-nav/blob/main/docs/velocity_smoother.md) → [collision_monitor](https://github.com/dooboostore-robotics/srf-nav/blob/main/docs/collision_monitor.md) — usually chained in this order
 - [navigator](https://github.com/dooboostore-robotics/srf-nav/blob/main/docs/navigator.md) · [nav2](https://github.com/dooboostore-robotics/srf-nav/blob/main/docs/nav2/README.md)
 
